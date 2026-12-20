@@ -481,7 +481,7 @@ Render yeni sürümü kendisi derleyip yayımlar (~2 dakika). Sunucuya bağlanma
 
 | | IaaS | PaaS |
 |---|---|---|
-| Kurulum süresi (bu projede) | ≈ 60 dk | ≈ 10 dk |
+| Kurulum süresi (bu projede) | ≈ 30 dk | ≈ 10 dk |
 | Kontrol | Tam: her katmanı seçip ayarladık | Sınırlı: işletim sistemine, PostgreSQL ayarlarına erişim yok |
 | Sorumluluk | Güvenlik, güncelleme, yedek bizde | Çoğu platformda |
 | Ne zaman? | Özel yapılandırma, tam kontrol gerektiğinde | Hızlı yayın, küçük ekip |
