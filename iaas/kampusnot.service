@@ -1,0 +1,16 @@
+[Unit]
+Description=KampusNot Flask uygulamasi (Gunicorn)
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+User=kampusnot
+Group=kampusnot
+WorkingDirectory=/opt/kampusnot
+EnvironmentFile=/etc/kampusnot.env
+ExecStart=/opt/kampusnot/.venv/bin/gunicorn app.main:app --bind 127.0.0.1:8000 --workers 2 --access-logfile -
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

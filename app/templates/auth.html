@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ 'Giriş yap' if mode == 'giris' else 'Kayıt ol' }} – KampüsNot</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <h1><a href="{{ url_for('index') }}" style="color:inherit;text-decoration:none">Kampüs<span>Not</span></a></h1>
+  <p>Ders notlarını paylaş, derse göre bul, faydalı olanı öne çıkar</p>
+</header>
+<main>
+  <section class="kutu giris-kart">
+    <h2>{{ 'Giriş yap' if mode == 'giris' else 'Yeni hesap oluştur' }}</h2>
+    {% if errors %}<div class="hata">{% for e in errors %}{{ e }}<br>{% endfor %}</div>{% endif %}
+    <form method="post">
+      <label>Kullanıcı adı</label>
+      <input name="username" value="{{ username }}" maxlength="30" autocomplete="username" required autofocus>
+      {% if mode == 'kayit' %}<div class="ipucu">3-30 karakter: küçük harf, rakam, _ ve .</div>{% endif %}
+      <label>Parola</label>
+      <input type="password" name="password" minlength="{{ min_pw if mode == 'kayit' else 1 }}" maxlength="128"
+             autocomplete="{{ 'current-password' if mode == 'giris' else 'new-password' }}" required>
+      {% if mode == 'kayit' %}
+      <div class="ipucu">En az {{ min_pw }} karakter</div>
+      <label>Parola (tekrar)</label>
+      <input type="password" name="password2" minlength="{{ min_pw }}" maxlength="128" autocomplete="new-password" required>
+      {% endif %}
+      <button type="submit">{{ 'Giriş yap' if mode == 'giris' else 'Kayıt ol' }}</button>
+    </form>
+    <div class="alt">
+      {% if mode == 'giris' %}Hesabın yok mu? <a href="{{ url_for('register_page') }}">Kayıt ol</a>
+      {% else %}Zaten hesabın var mı? <a href="{{ url_for('login_page') }}">Giriş yap</a>{% endif %}
+      · <a href="{{ url_for('index') }}">Notlara dön</a>
+    </div>
+  </section>
+</main>
+<footer>Çalışan ortam: <b>{{ env.ortam }}</b> · Veri tabanı: {{ env.veritabani }} · PDF deposu: {{ env.dosya_deposu }}</footer>
+</body>
+</html>

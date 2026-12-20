@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KampüsNot – Ders Notu Paylaşımı</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <h1>Kampüs<span>Not</span></h1>
+  <p>Ders notlarını paylaş, derse göre bul, faydalı olanı öne çıkar</p>
+  <nav class="hesap">
+    {% if g.user %}
+    <span>👤 {{ g.user.username }}</span>
+    <form method="post" action="{{ url_for('logout_page') }}"><button>Çıkış yap</button></form>
+    {% else %}
+    <a href="{{ url_for('login_page') }}">Giriş yap</a>
+    <a href="{{ url_for('register_page') }}">Kayıt ol</a>
+    {% endif %}
+  </nav>
+</header>
+<main>
+  {% if g.user %}
+  <section class="kutu">
+    <h2>Ders notu yükle</h2>
+    {% if errors %}<div class="hata">{% for e in errors %}{{ e }}<br>{% endfor %}</div>{% endif %}
+    <form method="post" action="{{ url_for('create_note_form') }}" enctype="multipart/form-data">
+      <div class="form-izgara">
+        <div><label>Ders kodu</label><input name="course" placeholder="YMH437" value="{{ form.course or '' }}" maxlength="40"></div>
+        <div><label>Başlık</label><input name="title" placeholder="IaaS ve PaaS farkı" value="{{ form.title or '' }}" maxlength="120"></div>
+        <div class="tam"><label>PDF dosyası (en fazla {{ max_mb }} MB)</label><input type="file" name="pdf" accept="application/pdf,.pdf" class="dosya"></div>
+        <div class="tam"><label>Kısa açıklama (isteğe bağlı)</label><textarea name="content" maxlength="2000" placeholder="Hangi konuları kapsıyor?">{{ form.content or '' }}</textarea></div>
+      </div>
+      <div class="form-alt"><button type="submit">{{ g.user.username }} olarak paylaş</button></div>
+    </form>
+  </section>
+  {% else %}
+  <section class="kutu davet">
+    <h2>Ders notu paylaşmak ister misin?</h2>
+    {% if errors %}<div class="hata">{% for e in errors %}{{ e }}<br>{% endfor %}</div>{% endif %}
+    <p>Notları herkes görebilir. Not yüklemek, oy vermek ve kendi notunu silmek için giriş yapmalısın.</p>
+    <a class="dugme" href="{{ url_for('login_page') }}">Giriş yap</a><a class="dugme ikincil" href="{{ url_for('register_page') }}">Kayıt ol</a>
+  </section>
+  {% endif %}
+
+  <section>
+    <div class="liste-baslik">
+      <h2>Ders notları{% if selected %} · {{ selected }}{% endif %}</h2>
+    </div>
+    <div class="dersler">
+      <a href="{{ url_for('index') }}" class="{{ '' if selected else 'secili' }}">Tümü</a>
+      {% for c in courses %}<a href="{{ url_for('index', ders=c.course) }}" class="{{ 'secili' if selected == c.course else '' }}">{{ c.course }} ({{ c.n }})</a>{% endfor %}
+    </div>
+    {% for n in notes %}
+    <article class="not">
+      <div class="ust"><span class="ders">{{ n.course }}</span><span>{{ n.author }} · {{ n.created_at }}</span></div>
+      <h3>{{ n.title }}</h3>
+      {% if n.content %}<p>{{ n.content }}</p>{% endif %}
+      {% if n.has_file %}<a class="pdf" href="{{ url_for('download_pdf', note_id=n.id) }}" target="_blank" rel="noopener"><span class="pdf-ikon">PDF</span><span><b>{{ n.file_name }}</b><br><small>{{ n.file_size|boyut }} · görüntüle / indir</small></span></a>{% endif %}
+      <div class="eylemler">
+        {% if not g.user %}
+        <a class="dugme" href="{{ url_for('login_page') }}" title="Oy vermek için giriş yapın">👍 Faydalı ({{ n.likes }})</a>
+        {% elif n.liked %}
+        <button class="oylandi" disabled title="Bu nota oy verdiniz">✓ Faydalı ({{ n.likes }})</button>
+        {% else %}
+        <form method="post" action="{{ url_for('like_note_form', note_id=n.id) }}"><button>👍 Faydalı ({{ n.likes }})</button></form>
+        {% endif %}
+        {% if n.mine %}
+        <form method="post" action="{{ url_for('delete_note_form', note_id=n.id) }}" onsubmit="return confirm('Bu notu silmek istediğinize emin misiniz?');"><button class="sil">Sil</button></form>
+        <span class="etiket">Senin notun</span>
+        {% endif %}
+      </div>
+    </article>
+    {% else %}
+    <div class="bos">Henüz not yok. İlk ders notunu sen yükle!</div>
+    {% endfor %}
+  </section>
+</main>
+<footer>Çalışan ortam: <b>{{ env.ortam }}</b> · Veri tabanı: {{ env.veritabani }} · PDF deposu: {{ env.dosya_deposu }}</footer>
+</body>
+</html>

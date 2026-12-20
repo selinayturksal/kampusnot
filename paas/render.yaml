@@ -1,0 +1,32 @@
+# Render Blueprint — depo kök dizinine "render.yaml" adıyla kopyalanır.
+# Render bu dosyayı okuyarak web servisini ve yönetilen PostgreSQL'i birlikte oluşturur.
+services:
+  - type: web
+    name: kampusnot
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app.main:app --bind 0.0.0.0:$PORT --workers 2
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: DEPLOY_ENV
+        value: PaaS - Render
+      # Oturum çerezlerini imzalayan gizli anahtar: Render rastgele üretir ve saklar
+      - key: SECRET_KEY
+        generateValue: true
+      # UPLOAD_DIR tanımlanmadı: ücretsiz serviste disk geçici olduğu için
+      # PDF'ler yönetilen PostgreSQL'de saklanır.
+      - key: DATABASE_URL
+        fromDatabase:
+          name: kampusnot-db
+          property: connectionString
+
+databases:
+  - name: kampusnot-db
+    plan: free
+    region: frankfurt
+    databaseName: kampusnot
+    user: kampusnot
