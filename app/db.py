@@ -68,6 +68,14 @@ def _now():
 def init_db():
     conn = _connect()
     try:
+        if USE_PG:
+            # Gunicorn işçileri aynı anda açılır; tabloları aynı anda oluşturmaya
+            # çalışınca PostgreSQL "duplicate key ... pg_type" hatası verir.
+            # Bu kilit, şemayı bir seferde tek işçinin kurmasını sağlar
+            # (bağlantı kapanınca kilit kendiliğinden bırakılır).
+            cur = conn.cursor()
+            cur.execute("SELECT pg_advisory_lock(437437)")
+            cur.close()
         _create_schema(conn)
     finally:
         conn.close()
